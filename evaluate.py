@@ -22,6 +22,7 @@ def main():
     ids = [int(r["ID"]) for r in rows]
     dupes = sorted({n for n in names if names.count(n) > 1})
     missing = sorted(set(labels) - set(names))
+    unexpected = sorted(set(names) - set(labels))
 
     matched = total = exact = 0
     for r in rows:
@@ -38,6 +39,7 @@ def main():
     print(f"Sequential IDs     : {ids == list(range(1, len(rows) + 1))}")
     print(f"Duplicates         : {dupes or 'none'}")
     print(f"Missing            : {missing or 'none'}")
+    print(f"Unexpected         : {unexpected or 'none'}")
     print(f"Exact word matches : {exact}/{len(labels)}")
     print(f"Char accuracy      : {matched / max(total, 1):.1%} (required >= 50%)")
 
