@@ -1,0 +1,4 @@
+# Worker nodes only (master uses the standard library)
+pillow>=10.0.0
+numpy>=1.24.0
+pytesseract>=0.3.10

@@ -1,0 +1,20 @@
+# Local multi-container setup: 1 master + N worker containers on a private bridge network.
+# No volumes are mounted, so nodes share nothing but the network.
+#   docker compose up --build                     # 2 worker nodes (default)
+#   docker compose up --build --scale worker=4    # 4 worker nodes
+#   docker compose cp master:/app/ocr_results.csv .
+
+services:
+  master:
+    build: { context: ., target: master }
+    networks: [ocrnet]
+
+  worker:
+    build: { context: ., target: worker }
+    depends_on: [master]
+    networks: [ocrnet]
+    deploy:
+      replicas: 2
+
+networks:
+  ocrnet:

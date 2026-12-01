@@ -1,0 +1,7 @@
+.venv/
+.idea/
+__pycache__/
+*.pyc
+benchmark_results/
+run_history.csv
+ocr_results.csv

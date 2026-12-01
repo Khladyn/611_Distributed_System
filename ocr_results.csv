@@ -1,0 +1,201 @@
+ID,image_filename,extracted_text,processing_time_ms
+1,._img0001.png,,19.52
+2,._img0002.png,,35.44
+3,._img0003.png,,0.13
+4,._img0004.png,,0.13
+5,._img0005.png,,0.11
+6,._img0006.png,,0.12
+7,._img0007.png,,0.11
+8,._img0008.png,,0.13
+9,._img0009.png,,0.12
+10,._img0010.png,,0.12
+11,._img0011.png,,0.11
+12,._img0012.png,,0.14
+13,._img0013.png,,0.15
+14,._img0014.png,,0.11
+15,._img0015.png,,0.11
+16,._img0016.png,,0.11
+17,._img0017.png,,0.11
+18,._img0018.png,,0.12
+19,._img0019.png,,0.11
+20,._img0020.png,,0.11
+21,._img0021.png,,0.12
+22,._img0022.png,,0.13
+23,._img0023.png,,0.12
+24,._img0024.png,,0.11
+25,._img0025.png,,0.11
+26,._img0026.png,,0.12
+27,._img0027.png,,0.12
+28,._img0028.png,,0.12
+29,._img0029.png,,0.12
+30,._img0030.png,,0.13
+31,._img0031.png,,0.12
+32,._img0032.png,,0.13
+33,._img0033.png,,0.13
+34,._img0034.png,,0.13
+35,._img0035.png,,0.12
+36,._img0036.png,,0.11
+37,._img0037.png,,0.12
+38,._img0038.png,,0.13
+39,._img0039.png,,0.12
+40,._img0040.png,,0.13
+41,._img0041.png,,0.12
+42,._img0042.png,,0.14
+43,._img0043.png,,0.14
+44,._img0044.png,,0.13
+45,._img0045.png,,0.13
+46,._img0046.png,,0.12
+47,._img0047.png,,0.11
+48,._img0048.png,,0.12
+49,._img0049.png,,0.12
+50,._img0050.png,,0.11
+51,._img0051.png,,0.11
+52,._img0052.png,,0.12
+53,._img0053.png,,0.11
+54,._img0054.png,,0.11
+55,._img0055.png,,0.11
+56,._img0056.png,,0.11
+57,._img0057.png,,0.11
+58,._img0058.png,,0.11
+59,._img0059.png,,0.11
+60,._img0060.png,,0.11
+61,._img0061.png,,0.11
+62,._img0062.png,,0.11
+63,._img0063.png,,0.11
+64,._img0064.png,,0.12
+65,._img0065.png,,0.12
+66,._img0066.png,,0.12
+67,._img0067.png,,0.11
+68,._img0068.png,,0.12
+69,._img0069.png,,0.13
+70,._img0070.png,,0.13
+71,._img0071.png,,0.12
+72,._img0072.png,,0.11
+73,._img0073.png,,0.11
+74,._img0074.png,,0.11
+75,._img0075.png,,0.11
+76,._img0076.png,,0.12
+77,._img0077.png,,0.12
+78,._img0078.png,,0.11
+79,._img0079.png,,0.11
+80,._img0080.png,,0.12
+81,._img0081.png,,0.11
+82,._img0082.png,,0.14
+83,._img0083.png,,0.12
+84,._img0084.png,,0.12
+85,._img0085.png,,0.11
+86,._img0086.png,,0.11
+87,._img0087.png,,0.12
+88,._img0088.png,,0.11
+89,._img0089.png,,0.11
+90,._img0090.png,,0.11
+91,._img0091.png,,0.11
+92,._img0092.png,,0.11
+93,._img0093.png,,0.11
+94,._img0094.png,,0.14
+95,._img0095.png,,0.13
+96,._img0096.png,,0.12
+97,._img0097.png,,0.12
+98,._img0099.png,,0.13
+99,._img0098.png,,0.15
+100,._img0100.png,,0.11
+101,img0001.png,lexicographical |,87.63
+102,img0002.png,| grape:,79.64
+103,img0003.png,” unlovely,77.55
+104,img0004.png,sullenness,81.92
+105,img0005.png,Augustus,75.91
+106,img0006.png,Marylander,78.8
+107,img0007.png,dismissive -,84.77
+108,img0008.png,delirious,76.08
+109,img0009.png,fireproof,74.7
+110,img0010.png,* papered,78.13
+111,img0011.png,Shape,74.87
+112,img0012.png,-mintage,78.08
+113,img0013.png,innumerous *,83.99
+114,img0014.png,leguminous,81.38
+115,img0015.png,~ envying,89.11
+116,img0016.png,gardencr,88.84
+117,img0017.png,vervain,79.34
+118,img0018.png,winchman,79.69
+119,img0019.png,“complainant,82.61
+120,img0020.png,compendia |,80.4
+121,img0021.png,evaluative,76.81
+122,img0022.png,nobly,72.43
+123,img0023.png,‘amphitheater,84.25
+124,img0024.png,. distributable,77.9
+125,img0025.png,ruckle,72.51
+126,img0026.png,‘recordable _,80.85
+127,img0027.png,peracetic,78.29
+128,img0028.png,tumbling,79.66
+129,img0029.png,reside,73.99
+130,img0030.png,gestational,80.39
+131,img0031.png,haggler,76.43
+132,img0032.png,triumphant,80.79
+133,img0033.png,ham,70.58
+134,img0034.png,gametogenesis,115.38
+135,img0035.png,spinnaker,94.15
+136,img0036.png,delirium,79.56
+137,img0037.png,daunt,72.8
+138,img0038.png,becoming,78.04
+139,img0039.png,enact,73.81
+140,img0040.png,choya,72.69
+141,img0041.png,uneconomical,106.63
+142,img0042.png,Riff,87.18
+143,img0043.png,default,87.26
+144,img0044.png,bisection .,98.93
+145,img0045.png,_ intending |,100.5
+146,img0046.png,""" contemporaneous",123.18
+147,img0047.png,whisker .,108.51
+148,img0048.png,” winkle,97.63
+149,img0049.png,‘mirage,88.32
+150,img0050.png,_ friendly,76.22
+151,img0051.png,playlet -,84.37
+152,img0052.png,Arctostaphylos:,101.59
+153,img0053.png,lyonnaise,101.45
+154,img0054.png,gangly ~,91.81
+155,img0055.png,- voluntarily,104.72
+156,img0056.png,clision,85.79
+157,img0057.png,sensationalist,84.36
+158,img0058.png,‘ breadbasket,104.49
+159,img0059.png,. uranyl,95.7
+160,img0060.png,uncrossed,103.29
+161,img0061.png,urbanist..,97.69
+162,img0062.png,prerelease,100.62
+163,img0063.png,: hundredfold .,108.23
+164,img0064.png,dimmer. 7,91.75
+165,img0065.png,interaural,110.5
+166,img0066.png,enrollee -,89.66
+167,img0067.png,- “pityingly: .,80.13
+168,img0068.png,~ fordo,73.06
+169,img0069.png,symbolism,77.03
+170,img0070.png,“poplin .,75.38
+171,img0071.png,- Eliot-,73.23
+172,img0072.png,° -babyish,76.42
+173,img0073.png,". pucker, ,",81.35
+174,img0074.png,authority |,78.71
+175,img0075.png,""" welding,",73.59
+176,img0076.png,“febrile,73.46
+177,img0077.png,""" jujitsu’-",73.96
+178,img0078.png,missing |,80.58
+179,img0079.png,7 scrapbook .,86.24
+180,img0080.png,- impersonate. _,87.78
+181,img0081.png,‘labellum,76.48
+182,img0082.png,calisthenic,93.5
+183,img0083.png,‘worktable,91.14
+184,img0084.png,_ workability ',127.49
+185,img0085.png,romanticist,104.94
+186,img0086.png,lighting,95.92
+187,img0087.png,Anne,82.69
+188,img0088.png,retain ;,76.4
+189,img0089.png,rotan «”,75.79
+190,img0090.png,“cutlef -,75.96
+191,img0091.png,thermosetting *,109.56
+192,img0092.png,' Boraginaceéae,85.59
+193,img0094.png,interzonal::,82.35
+194,img0093.png,> styloid .,111.02
+195,img0095.png,ethical,92.71
+196,img0096.png,equip *,76.26
+197,img0097.png,"physician ,",80.99
+198,img0098.png,' Superiority,97.29
+199,img0099.png,_deliver,82.39
+200,img0100.png,_havildar:,75.68
