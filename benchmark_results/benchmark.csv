@@ -1,0 +1,3 @@
+worker_nodes,runs,avg_time_s,throughput_ips,speedup,efficiency
+1,3,6.5068,15.37,1.0,1.0
+2,3,3.1536,31.71,2.063,1.032

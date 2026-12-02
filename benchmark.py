@@ -42,9 +42,12 @@ def run_docker(nodes, reps, history_path):
 
 def analyse(history_path):
     times = defaultdict(list)
+    images = defaultdict(list)
     with open(history_path, encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            times[int(row["worker_nodes"])].append(float(row["total_time_s"]))
+            n = int(row["worker_nodes"])
+            times[n].append(float(row["total_time_s"]))
+            images[n].append(int(row["images"]))
     if 1 not in times:
         raise SystemExit("Need at least one run with 1 worker node to compute T1")
 
@@ -53,8 +56,15 @@ def analyse(history_path):
     for n in sorted(times):
         tn = mean(times[n])
         s = t1 / tn
-        results.append({"worker_nodes": n, "runs": len(times[n]), "avg_time_s": round(tn, 4),
-                        "speedup": round(s, 3), "efficiency": round(s / n, 3)})
+        avg_imgs = mean(images[n])
+        results.append({
+            "worker_nodes": n,
+            "runs": len(times[n]),
+            "avg_time_s": round(tn, 4),
+            "throughput_ips": round(avg_imgs / tn, 2),
+            "speedup": round(s, 3),
+            "efficiency": round(s / n, 3),
+        })
 
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "benchmark.csv"), "w", newline="", encoding="utf-8") as f:
@@ -62,9 +72,10 @@ def analyse(history_path):
         w.writeheader()
         w.writerows(results)
 
-    print(f"\n{'nodes':>5} {'runs':>5} {'Tn (s)':>10} {'S':>7} {'E':>7}")
+    print(f"\n{'nodes':>5} {'runs':>5} {'Tn (s)':>10} {'img/s':>8} {'S':>7} {'E':>7}")
     for r in results:
-        print(f"{r['worker_nodes']:>5} {r['runs']:>5} {r['avg_time_s']:>10.3f} {r['speedup']:>7.3f} {r['efficiency']:>7.3f}")
+        print(f"{r['worker_nodes']:>5} {r['runs']:>5} {r['avg_time_s']:>10.3f} "
+              f"{r['throughput_ips']:>8.2f} {r['speedup']:>7.3f} {r['efficiency']:>7.3f}")
     best = max(results, key=lambda r: r["speedup"] * r["efficiency"])
     print(f"\nBest speedup x efficiency trade-off: {best['worker_nodes']} worker node(s)")
 

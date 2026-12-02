@@ -105,14 +105,31 @@ scp -P 20301 root@103.231.240.136:/root/ocr/run_history.csv benchmark_results/
 python3 evaluate.py ocr_results.csv
 ```
 
-### Fault-tolerance demo
-Start everything, and while it's running press `Ctrl+C` on one worker VM (or run `pkill -9 -f worker.py`).
+### Quick-run scripts (from your Mac)
+Once `push.sh` and `setup_worker.sh` have been run:
+
+```bash
+# Run the full cluster (1 master + 2 workers), pull ocr_results.csv, and validate
+bash deploy/run_cluster.sh
+
+# Run with 1 worker node only
+bash deploy/run_cluster.sh 1
+
+# Fault-tolerance demo (kills server1 mid-run, reassigns to server2, validates)
+bash deploy/demo_fault_tolerance.sh
+
+# Complete VM benchmark (3 reps of 1 worker vs 2 workers -> T1, T2, img/s, S, E)
+bash deploy/run_benchmark.sh
+```
+
+### Fault-tolerance demo (manual)
+Start everything, and while it's running press `Ctrl+C` on one worker VM (or run `pkill -9 -f '[w]orker.py'`).
 The master logs `Worker ... failed` and then `Reassigning imgXXXX.png ...`. The run still ends with 100/100 images
 and `evaluate.py` reports no duplicates or missing images.
 
 ### Benchmark
-On the VMs, run the master with 1 worker node (start `worker.py` on server1 only) and then with 2, a few times
-each, keeping `n_workers` the same. Then:
+`bash deploy/run_benchmark.sh` automates 1-worker vs 2-worker runs on the VMs and writes `benchmark_results/benchmark.csv`.
+To re-analyse an existing `run_history.csv`:
 ```bash
 python3 benchmark.py benchmark_results/run_history.csv
 ```

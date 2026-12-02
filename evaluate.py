@@ -41,7 +41,7 @@ def main():
     print(f"Missing            : {missing or 'none'}")
     print(f"Unexpected         : {unexpected or 'none'}")
     print(f"Exact word matches : {exact}/{len(labels)}")
-    print(f"Char accuracy      : {matched / max(total, 1):.1%} (required >= 50%)")
+    print(f"Char accuracy      : {matched / max(total, 1):.1%}")
 
 
 if __name__ == "__main__":
