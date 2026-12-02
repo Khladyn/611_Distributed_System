@@ -118,7 +118,8 @@ bash deploy/run_cluster.sh 1
 # Fault-tolerance demo (kills server1 mid-run, reassigns to server2, validates)
 bash deploy/demo_fault_tolerance.sh
 
-# Complete VM benchmark (3 reps of 1 worker vs 2 workers -> T1, T2, img/s, S, E)
+# Complete VM benchmark (3 reps each of single-process, multiprocessing, multithreading)
+# Generates benchmark_results/benchmark.csv, mode_comparison.csv, benchmark.png, mode_comparison.png
 bash deploy/run_benchmark.sh
 ```
 
@@ -128,7 +129,7 @@ The master logs `Worker ... failed` and then `Reassigning imgXXXX.png ...`. The 
 and `evaluate.py` reports no duplicates or missing images.
 
 ### Benchmark
-`bash deploy/run_benchmark.sh` automates 1-worker vs 2-worker runs on the VMs and writes `benchmark_results/benchmark.csv`.
+`bash deploy/run_benchmark.sh` automates 1-worker vs 2-worker runs on the VMs across all three worker concurrency modes (`single` 1 process/node, `process` 2 processes/node, `thread` 2 threads/node) and writes `benchmark_results/benchmark.csv`, `mode_comparison.csv`, `benchmark.png`, and `mode_comparison.png`.
 To re-analyse an existing `run_history.csv`:
 ```bash
 python3 benchmark.py benchmark_results/run_history.csv

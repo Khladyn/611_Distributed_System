@@ -1,9 +1,16 @@
 # Worker node
-# Spawns n_workers processes. Each process opens its own TCP connection to the master and loops:
+# Spawns n_workers processes (or threads). Each worker opens its own TCP connection to the master
+# and loops:
 #   REQUEST -> receive TASK (image bytes) -> preprocess + OCR -> send RESULT
 # until the master replies SHUTDOWN. Images are never written to disk on the worker.
 #
-# Usage: python worker.py [worker_config.txt]
+# Usage: python worker.py [worker_config.txt] [--workers N] [--backend process|thread]
+
+import argparse
+import multiprocessing as mp
+import socket
+import threading
+import time
 
 import multiprocessing as mp
 import socket
@@ -34,13 +41,13 @@ def connect(host: str, port: int) -> socket.socket:
     raise ConnectionError(f"could not reach master at {host}:{port}")
 
 
-def worker_process(idx: int, host: str, port: int, counter, print_lock) -> None:
-    # Heavy imports happen inside the child process only
+def worker_loop(idx: int, host: str, port: int, counter, counter_lock, print_lock, tag: str) -> None:
+    # Heavy imports happen inside the worker
     from common.preprocessing import preprocess_image
     from common.ocr_engine import extract_text
 
     node = socket.gethostname()
-    name = f"P{idx}"
+    name = f"{tag}{idx}"
     try:
         sock = connect(host, port)
     except ConnectionError as e:
@@ -72,37 +79,60 @@ def worker_process(idx: int, host: str, port: int, counter, print_lock) -> None:
 
                 send_msg(sock, {"type": RESULT, "filename": filename, "text": text, "ms": ms})
                 done += 1
-                with counter.get_lock():          # node-wide shared counter
-                    counter.value += 1
+                with counter_lock:                # node-wide shared counter
+                    if hasattr(counter, "value"):
+                        counter.value += 1
+                    else:
+                        counter[0] += 1
     except (OSError, ConnectionError, ValueError) as e:
         log(print_lock, f"{name}: lost connection to master: {e}")
 
 
 def main() -> None:
-    cfg = load_config(sys.argv[1] if len(sys.argv) > 1 else "worker_config.txt", {
+    p = argparse.ArgumentParser(description="Distributed OCR worker node")
+    p.add_argument("config", nargs="?", default="worker_config.txt")
+    p.add_argument("--workers", "-w", type=int, help="Override n_workers")
+    p.add_argument("--backend", "-b", choices=["process", "thread"], help="Override concurrency backend")
+    args = p.parse_args()
+
+    cfg = load_config(args.config, {
         "master_host": "127.0.0.1",
         "master_port": "5000",
         "n_workers": "2",
+        "backend": "process",
     })
-    host, port, n = cfg["master_host"], int(cfg["master_port"]), max(1, int(cfg["n_workers"]))
+    host = cfg["master_host"]
+    port = int(cfg["master_port"])
+    n = max(1, args.workers if args.workers is not None else int(cfg["n_workers"]))
+    backend = args.backend or ("thread" if "thread" in cfg.get("backend", "process").lower() else "process")
 
-    counter = mp.Value("i", 0)                    # images processed by this node (lock-protected)
-    print_lock = mp.Lock()                        # serialises console output across processes
+    if backend == "thread":
+        counter = [0]
+        counter_lock = threading.Lock()
+        print_lock = threading.Lock()
+        workers = [threading.Thread(target=worker_loop, args=(i + 1, host, port, counter, counter_lock, print_lock, "T"))
+                   for i in range(n)]
+    else:
+        counter = mp.Value("i", 0)                # images processed by this node (lock-protected)
+        counter_lock = counter.get_lock()
+        print_lock = mp.Lock()                    # serialises console output across processes
+        workers = [mp.Process(target=worker_loop, args=(i + 1, host, port, counter, counter_lock, print_lock, "P"))
+                   for i in range(n)]
 
-    procs = [mp.Process(target=worker_process, args=(i + 1, host, port, counter, print_lock))
-             for i in range(n)]
-    log(print_lock, f"starting {n} worker process(es) -> master {host}:{port}")
-    for p in procs:
-        p.start()
+    log(print_lock, f"starting {n} worker {backend}(s) -> master {host}:{port}")
+    for w in workers:
+        w.start()
     try:
-        for p in procs:
-            p.join()
+        for w in workers:
+            w.join()
     except KeyboardInterrupt:
-        log(print_lock, "interrupted, stopping worker processes")
-        for p in procs:
-            p.terminate()
-            p.join()
-    log(print_lock, f"node finished: {counter.value} images processed")
+        log(print_lock, "interrupted, stopping workers")
+        for w in workers:
+            if hasattr(w, "terminate"):
+                w.terminate()
+            w.join()
+    total_done = counter.value if hasattr(counter, "value") else counter[0]
+    log(print_lock, f"node finished: {total_done} images processed")
 
 
 if __name__ == "__main__":

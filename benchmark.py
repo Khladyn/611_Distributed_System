@@ -1,10 +1,11 @@
-# Benchmark: speedup S = T1 / Tn and efficiency E = S / n over the number of worker nodes
+# Benchmark: speedup S = T1 / Tn, efficiency E = S / n, and throughput across worker nodes & modes
 #
-# Two sources of timings:
-#   python benchmark.py run_history.csv          # analyse runs logged by master.py on the VMs
-#   python benchmark.py --docker 1 2 3 4 --reps 3   # run the docker-compose cluster for each n, then analyse
+# Usage:
+#   python benchmark.py benchmark_results/run_history.csv
+#   python benchmark.py --compare single:history_single.csv process:history_process.csv thread:history_thread.csv
+#   python benchmark.py --docker 1 2 3 4 --reps 3
 #
-# Output: benchmark_results/benchmark.csv (+ benchmark.png if matplotlib is installed)
+# Output: benchmark_results/benchmark.csv, mode_comparison.csv, benchmark.png, mode_comparison.png
 
 import argparse
 import csv
@@ -40,7 +41,7 @@ def run_docker(nodes, reps, history_path):
             subprocess.run(["docker", "compose", "down"], check=True)
 
 
-def analyse(history_path):
+def summarize(history_path):
     times = defaultdict(list)
     images = defaultdict(list)
     with open(history_path, encoding="utf-8") as f:
@@ -49,7 +50,7 @@ def analyse(history_path):
             times[n].append(float(row["total_time_s"]))
             images[n].append(int(row["images"]))
     if 1 not in times:
-        raise SystemExit("Need at least one run with 1 worker node to compute T1")
+        raise SystemExit(f"Need at least one run with 1 worker node in {history_path}")
 
     t1 = mean(times[1])
     results = []
@@ -65,7 +66,11 @@ def analyse(history_path):
             "speedup": round(s, 3),
             "efficiency": round(s / n, 3),
         })
+    return results
 
+
+def analyse(history_path):
+    results = summarize(history_path)
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "benchmark.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=results[0].keys())
@@ -89,12 +94,99 @@ def analyse(history_path):
     a1.plot(ns, [r["speedup"] for r in results], "o-", label="measured")
     a1.plot(ns, ns, "--", color="gray", label="ideal")
     a1.set(title="Speedup", xlabel="worker nodes", ylabel="S = T1 / Tn", xticks=ns)
+    a1.grid(alpha=0.3)
     a1.legend()
     a2.plot(ns, [r["efficiency"] for r in results], "o-", color="tab:orange")
-    a2.set(title="Efficiency", xlabel="worker nodes", ylabel="E = S / n", xticks=ns, ylim=(0, 1.1))
+    a2.set(title="Efficiency", xlabel="worker nodes", ylabel="E = S / n", xticks=ns, ylim=(0, 1.15))
+    a2.grid(alpha=0.3)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT_DIR, "benchmark.png"), dpi=150)
+    plt.close(fig)
     print(f"Saved {OUT_DIR}/benchmark.png")
+
+
+def compare_modes(items):
+    os.makedirs(OUT_DIR, exist_ok=True)
+    all_rows = []
+    by_mode = {}
+    for item in items:
+        mode, path = item.split(":", 1)
+        res = summarize(path)
+        by_mode[mode] = res
+        for r in res:
+            all_rows.append({"mode": mode, **r})
+
+    out_csv = os.path.join(OUT_DIR, "mode_comparison.csv")
+    with open(out_csv, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=all_rows[0].keys())
+        w.writeheader()
+        w.writerows(all_rows)
+
+    print(f"\n{'mode':<10} {'nodes':>5} {'runs':>5} {'Tn (s)':>8} {'img/s':>8} {'S':>7} {'E':>7}")
+    for r in all_rows:
+        print(f"{r['mode']:<10} {r['worker_nodes']:>5} {r['runs']:>5} {r['avg_time_s']:>8.3f} "
+              f"{r['throughput_ips']:>8.2f} {r['speedup']:>7.3f} {r['efficiency']:>7.3f}")
+
+    # Also generate standard benchmark.png from process mode if present
+    if "process" in by_mode:
+        analyse(dict(item.split(":", 1) for item in items)["process"])
+
+    try:
+        os.environ.setdefault("MPLCONFIGDIR", tempfile.gettempdir())
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return
+
+    modes = list(by_mode.keys())
+    labels = {"single": "No Concurrency\n(1 proc/node)", "process": "Multiprocessing\n(2 proc/node)",
+              "thread": "Multithreading\n(2 thread/node)"}
+    x_labels = [labels.get(m, m) for m in modes]
+    x = list(range(len(modes)))
+    w = 0.35
+
+    t_1 = [next(r["avg_time_s"] for r in by_mode[m] if r["worker_nodes"] == 1) for m in modes]
+    t_2 = [next(r["avg_time_s"] for r in by_mode[m] if r["worker_nodes"] == 2) for m in modes]
+    tp_1 = [next(r["throughput_ips"] for r in by_mode[m] if r["worker_nodes"] == 1) for m in modes]
+    tp_2 = [next(r["throughput_ips"] for r in by_mode[m] if r["worker_nodes"] == 2) for m in modes]
+    s_2 = [next(r["speedup"] for r in by_mode[m] if r["worker_nodes"] == 2) for m in modes]
+    e_2 = [next(r["efficiency"] for r in by_mode[m] if r["worker_nodes"] == 2) for m in modes]
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.5))
+
+    # 1. Execution Time
+    b1 = axes[0].bar([i - w / 2 for i in x], t_1, w, label="1 Worker Node")
+    b2 = axes[0].bar([i + w / 2 for i in x], t_2, w, label="2 Worker Nodes")
+    axes[0].set(title="Execution Time (lower is better)", ylabel="Time (s)", xticks=x, xticklabels=x_labels)
+    axes[0].bar_label(b1, fmt="%.2fs", padding=2, fontsize=8)
+    axes[0].bar_label(b2, fmt="%.2fs", padding=2, fontsize=8)
+    axes[0].grid(axis="y", alpha=0.3)
+    axes[0].legend()
+
+    # 2. Throughput
+    b1 = axes[1].bar([i - w / 2 for i in x], tp_1, w, label="1 Worker Node")
+    b2 = axes[1].bar([i + w / 2 for i in x], tp_2, w, label="2 Worker Nodes")
+    axes[1].set(title="Throughput (higher is better)", ylabel="Images / sec", xticks=x, xticklabels=x_labels)
+    axes[1].bar_label(b1, fmt="%.1f", padding=2, fontsize=8)
+    axes[1].bar_label(b2, fmt="%.1f", padding=2, fontsize=8)
+    axes[1].grid(axis="y", alpha=0.3)
+    axes[1].legend()
+
+    # 3. Speedup & Efficiency (2 nodes vs 1 node)
+    b1 = axes[2].bar([i - w / 2 for i in x], s_2, w, label="Speedup (S = T1/T2)", color="tab:green")
+    b2 = axes[2].bar([i + w / 2 for i in x], e_2, w, label="Efficiency (E = S/2)", color="tab:orange")
+    axes[2].axhline(2.0, linestyle="--", color="gray", alpha=0.6, label="Ideal Speedup (2.0)")
+    axes[2].set(title="2-Node Scaling (Speedup & Efficiency)", ylabel="Ratio", xticks=x, xticklabels=x_labels,
+                ylim=(0, max(s_2 + [2.2]) * 1.15))
+    axes[2].bar_label(b1, fmt="%.2fx", padding=2, fontsize=8)
+    axes[2].bar_label(b2, fmt="%.2f", padding=2, fontsize=8)
+    axes[2].grid(axis="y", alpha=0.3)
+    axes[2].legend(fontsize=8)
+
+    fig.tight_layout()
+    out_png = os.path.join(OUT_DIR, "mode_comparison.png")
+    fig.savefig(out_png, dpi=150)
+    plt.close(fig)
+    print(f"Saved {out_png}")
 
 
 def main():
@@ -102,8 +194,12 @@ def main():
     p.add_argument("history", nargs="?", default=os.path.join(OUT_DIR, "run_history.csv"))
     p.add_argument("--docker", type=int, nargs="+", metavar="N", help="worker node counts to run via docker compose")
     p.add_argument("--reps", type=int, default=3)
+    p.add_argument("--compare", nargs="+", metavar="MODE:CSV", help="compare multiple mode history CSVs")
     args = p.parse_args()
 
+    if args.compare:
+        compare_modes(args.compare)
+        return
     if args.docker:
         os.makedirs(os.path.dirname(args.history) or ".", exist_ok=True)
         run_docker(args.docker, args.reps, args.history)
