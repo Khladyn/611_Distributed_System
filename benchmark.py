@@ -198,10 +198,11 @@ def compare_modes(items):
          f"{r['avg_time_s']:.3f}", f"{r['throughput_ips']:.2f}", f"{r['speedup']:.3f}x", f"{r['efficiency']:.3f}"]
         for r in all_rows
     ]
-    fig, ax = plt.subplots(figsize=(10, 0.7 + 0.45 * len(cell_text)))
+    fig, ax = plt.subplots(figsize=(11, 0.75 + 0.45 * len(cell_text)))
     ax.axis("off")
     ax.set_title("Distributed OCR Benchmark Summary (100 Images)", fontsize=12, fontweight="bold", pad=12)
-    tbl = ax.table(cellText=cell_text, colLabels=headers, cellLoc="center", loc="center")
+    col_widths = [0.27, 0.12, 0.07, 0.14, 0.16, 0.12, 0.12]
+    tbl = ax.table(cellText=cell_text, colLabels=headers, colWidths=col_widths, cellLoc="center", loc="center")
     tbl.auto_set_font_size(False)
     tbl.set_fontsize(9.5)
     tbl.scale(1, 1.5)
