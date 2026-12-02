@@ -69,7 +69,7 @@ def summarize(history_path):
     return results
 
 
-def analyse(history_path):
+def analyse(history_path, quiet=False):
     results = summarize(history_path)
     os.makedirs(OUT_DIR, exist_ok=True)
     with open(os.path.join(OUT_DIR, "benchmark.csv"), "w", newline="", encoding="utf-8") as f:
@@ -77,12 +77,13 @@ def analyse(history_path):
         w.writeheader()
         w.writerows(results)
 
-    print(f"\n{'nodes':>5} {'runs':>5} {'Tn (s)':>10} {'img/s':>8} {'S':>7} {'E':>7}")
-    for r in results:
-        print(f"{r['worker_nodes']:>5} {r['runs']:>5} {r['avg_time_s']:>10.3f} "
-              f"{r['throughput_ips']:>8.2f} {r['speedup']:>7.3f} {r['efficiency']:>7.3f}")
-    best = max(results, key=lambda r: r["speedup"] * r["efficiency"])
-    print(f"\nBest speedup x efficiency trade-off: {best['worker_nodes']} worker node(s)")
+    if not quiet:
+        print(f"\n{'nodes':>5} {'runs':>5} {'Tn (s)':>10} {'img/s':>8} {'S':>7} {'E':>7}")
+        for r in results:
+            print(f"{r['worker_nodes']:>5} {r['runs']:>5} {r['avg_time_s']:>10.3f} "
+                  f"{r['throughput_ips']:>8.2f} {r['speedup']:>7.3f} {r['efficiency']:>7.3f}")
+        best = max(results, key=lambda r: r["speedup"] * r["efficiency"])
+        print(f"\nBest speedup x efficiency trade-off: {best['worker_nodes']} worker node(s)")
 
     try:
         os.environ.setdefault("MPLCONFIGDIR", tempfile.gettempdir())
@@ -129,7 +130,7 @@ def compare_modes(items):
 
     # Also generate standard benchmark.png from process mode if present
     if "process" in by_mode:
-        analyse(dict(item.split(":", 1) for item in items)["process"])
+        analyse(dict(item.split(":", 1) for item in items)["process"], quiet=True)
 
     try:
         os.environ.setdefault("MPLCONFIGDIR", tempfile.gettempdir())
@@ -187,6 +188,35 @@ def compare_modes(items):
     fig.savefig(out_png, dpi=150)
     plt.close(fig)
     print(f"Saved {out_png}")
+
+    # 4. Tabular graph of all benchmark results
+    mode_names = {"single": "No Concurrency (1/node)", "process": "Multiprocessing (2/node)",
+                  "thread": "Multithreading (2/node)"}
+    headers = ["Mode", "Worker Nodes", "Runs", "Avg Time Tn (s)", "Throughput (img/s)", "Speedup (S)", "Efficiency (E)"]
+    cell_text = [
+        [mode_names.get(r["mode"], r["mode"]), str(r["worker_nodes"]), str(r["runs"]),
+         f"{r['avg_time_s']:.3f}", f"{r['throughput_ips']:.2f}", f"{r['speedup']:.3f}x", f"{r['efficiency']:.3f}"]
+        for r in all_rows
+    ]
+    fig, ax = plt.subplots(figsize=(10, 0.7 + 0.45 * len(cell_text)))
+    ax.axis("off")
+    ax.set_title("Distributed OCR Benchmark Summary (100 Images)", fontsize=12, fontweight="bold", pad=12)
+    tbl = ax.table(cellText=cell_text, colLabels=headers, cellLoc="center", loc="center")
+    tbl.auto_set_font_size(False)
+    tbl.set_fontsize(9.5)
+    tbl.scale(1, 1.5)
+    for (row, col), cell in tbl.get_celld().items():
+        if row == 0:
+            cell.set_facecolor("#1f4e79")
+            cell.set_text_props(color="white", fontweight="bold")
+        elif row % 2 == 0:
+            cell.set_facecolor("#f2f5f9")
+        cell.set_edgecolor("#d0d7de")
+    fig.tight_layout()
+    table_png = os.path.join(OUT_DIR, "benchmark_table.png")
+    fig.savefig(table_png, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved {table_png}")
 
 
 def main():

@@ -102,6 +102,7 @@ def handle_worker(conn: socket.socket, addr, board: TaskBoard, image_dir: str, t
     node = addr[0]
     current: Optional[str] = None
     conn.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+    conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
 
     try:
         while True:

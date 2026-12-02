@@ -12,11 +12,6 @@ import socket
 import threading
 import time
 
-import multiprocessing as mp
-import socket
-import sys
-import time
-
 from common.config import load_config
 from common.protocol import REQUEST, RESULT, SHUTDOWN, TASK, recv_msg, send_msg
 
@@ -35,6 +30,7 @@ def connect(host: str, port: int) -> socket.socket:
             sock = socket.create_connection((host, port), timeout=5)
             sock.settimeout(None)
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             return sock
         except OSError:
             time.sleep(CONNECT_DELAY_S)
