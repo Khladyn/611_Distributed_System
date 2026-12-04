@@ -71,6 +71,8 @@ bash deploy/run_benchmark.sh           # 3-mode benchmark (single, process, thre
 
 ## Benchmark Results (100 Images, 3 Runs/Config)
 
+### CCS Cloud (1 vs 2 Worker Nodes)
+
 | Mode | Worker Nodes | Avg Time $T_n$ (s) | Throughput (img/s) | Speedup $S$ | Efficiency $E$ |
 |---|---:|---:|---:|---:|---:|
 | No Concurrency (`single`, 1/node) | 1 | 7.780 | 12.85 | 1.000 | 1.000 |
@@ -80,5 +82,18 @@ bash deploy/run_benchmark.sh           # 3-mode benchmark (single, process, thre
 | Multithreading (`thread`, 2/node) | 1 | 4.109 | 24.34 | 1.000 | 1.000 |
 | Multithreading (`thread`, 2/node) | 2 | **2.115** | **47.27** | 1.942 | 0.971 |
 
-- Generated charts in `benchmark_results/`: `benchmark.png`, `mode_comparison.png`, `benchmark_table.png`, and CSVs (`benchmark.csv`, `mode_comparison.csv`).
-- Local container scaling (1–4 nodes) is also supported via `python3 benchmark.py --docker 1 2 3 4 --reps 3` when Docker Desktop is running.
+- **Optimal CCS Cloud config:** `2` worker nodes with multithreading (`2/node`) at **2.115 s** (`47.27 img/s`, `1.942x` speedup, `0.971` efficiency).
+- Generated CCS Cloud charts in `benchmark_results/`: `benchmark.png`, `mode_comparison.png`, `benchmark_table.png`, plus `benchmark.csv` and `mode_comparison.csv`.
+
+### Docker Compose Scaling (1–4 Worker Containers, `n_workers=2`)
+
+| Worker Containers | Avg Time $T_n$ (s) | Throughput (img/s) | Speedup $S$ | Efficiency $E$ |
+|---:|---:|---:|---:|---:|
+| 1 | 3.094 | 32.32 | 1.000 | 1.000 |
+| 2 | 1.800 | 55.56 | 1.719 | 0.860 |
+| 3 | **1.504** | **66.50** | **2.058** | 0.686 |
+| 4 | 2.699 | 37.06 | 1.147 | 0.287 |
+
+- **Takeaway:** `2` worker containers gives the best speedup × efficiency trade-off (`86.0%` efficiency), `3` containers is fastest (`1.504 s`), and `4` containers degrades due to CPU contention on a single host.
+- Generated Docker charts in `benchmark_results/`: `docker_benchmark.png`, `docker_scaling.png`, `docker_table.png`, plus `docker_benchmark.csv` and `docker_history.csv`.
+- Re-run locally (needs Docker Desktop): `python3 benchmark.py --docker 1 2 3 4 --reps 3`

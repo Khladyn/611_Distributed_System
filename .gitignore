@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 .idea/
 run_history.csv
+benchmark_results/docker_ocr_results.csv
