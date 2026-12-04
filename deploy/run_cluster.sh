@@ -4,10 +4,15 @@
 #   bash deploy/run_cluster.sh                            # 1 master + 2 workers (default)
 #   bash deploy/run_cluster.sh 1                          # 1 master + 1 worker (for T1 benchmark)
 #   bash deploy/run_cluster.sh 2 --workers 2 --backend thread
+#   bash deploy/run_cluster.sh --backend thread           # defaults to 2 worker nodes
 set -euo pipefail
 
-N_NODES="${1:-2}"
-shift || true
+if [[ "${1:-}" =~ ^[0-9]+$ ]]; then
+  N_NODES="$1"
+  shift
+else
+  N_NODES=2
+fi
 WORKER_ARGS="$*"
 GW="root@103.231.240.136"
 
