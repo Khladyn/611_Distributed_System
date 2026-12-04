@@ -28,8 +28,8 @@ def run_docker(nodes, reps, history_path):
             with tempfile.TemporaryDirectory() as tmp:
                 local = os.path.join(tmp, "run_history.csv")
                 subprocess.run(["docker", "compose", "cp", "master:/app/run_history.csv", local], check=True)
-                subprocess.run(["docker", "compose", "cp", "master:/app/ocr_results.csv", "ocr_results.csv"],
-                               check=True)
+                subprocess.run(["docker", "compose", "cp", "master:/app/ocr_results.csv",
+                                os.path.join(OUT_DIR, "docker_ocr_results.csv")], check=True)
                 with open(local, encoding="utf-8") as f:
                     rows = list(csv.reader(f))[1:]
             new_file = not os.path.exists(history_path)
@@ -69,10 +69,10 @@ def summarize(history_path):
     return results
 
 
-def analyse(history_path, quiet=False):
+def analyse(history_path, quiet=False, prefix=""):
     results = summarize(history_path)
     os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, "benchmark.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(OUT_DIR, f"{prefix}benchmark.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=results[0].keys())
         w.writeheader()
         w.writerows(results)
@@ -101,9 +101,9 @@ def analyse(history_path, quiet=False):
     a2.set(title="Efficiency", xlabel="worker nodes", ylabel="E = S / n", xticks=ns, ylim=(0, 1.15))
     a2.grid(alpha=0.3)
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT_DIR, "benchmark.png"), dpi=150)
+    fig.savefig(os.path.join(OUT_DIR, f"{prefix}benchmark.png"), dpi=150)
     plt.close(fig)
-    print(f"Saved {OUT_DIR}/benchmark.png")
+    print(f"Saved {OUT_DIR}/{prefix}benchmark.png")
 
 
 def compare_modes(items):
@@ -232,8 +232,13 @@ def main():
         compare_modes(args.compare)
         return
     if args.docker:
-        os.makedirs(os.path.dirname(args.history) or ".", exist_ok=True)
-        run_docker(args.docker, args.reps, args.history)
+        docker_hist = os.path.join(OUT_DIR, "docker_history.csv")
+        os.makedirs(OUT_DIR, exist_ok=True)
+        if os.path.exists(docker_hist):
+            os.remove(docker_hist)
+        run_docker(args.docker, args.reps, docker_hist)
+        analyse(docker_hist, prefix="docker_")
+        return
     analyse(args.history)
 
 
