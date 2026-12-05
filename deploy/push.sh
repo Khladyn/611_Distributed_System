@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copies code to the 3 CCS Cloud VMs through the SSH gateway.
-#   server0 (10.20.201.45) = master  -> gets master code + dataset
-#   server1 (10.20.201.46) = worker  -> gets worker code only (NO dataset)
-#   server2 (10.20.201.47) = worker  -> gets worker code only (NO dataset)
+#   server0 (10.20.201.42) = master  -> gets master code + dataset
+#   server1 (10.20.201.43) = worker  -> gets worker code only (NO dataset)
+#   server2 (10.20.201.44) = worker  -> gets worker code only (NO dataset)
 # Usage (from the project root): bash deploy/push.sh
 set -euo pipefail
 GW=root@103.231.240.136
@@ -19,7 +19,7 @@ push() {  # $1 = ssh port, rest = files
     | ssh -p "$port" "$GW" "tar -xzf - -C $DEST && find $DEST -name '._*' -delete"
 }
 
-push 20301 $MASTER_FILES
-push 20302 $WORKER_FILES
-push 20303 $WORKER_FILES
-echo "Done. Master: ssh -p 20301 $GW ; workers: ports 20302, 20303"
+push 20298 $MASTER_FILES
+push 20299 $WORKER_FILES
+push 20300 $WORKER_FILES
+echo "Done. Master: ssh -p 20298 $GW ; workers: ports 20299, 20300"

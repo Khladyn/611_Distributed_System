@@ -18,14 +18,14 @@ run_mode() {
   local w="$2"
   local backend="$3"
 
-  ssh -p 20301 "$GW" "rm -f /root/ocr/run_history.csv"
+  ssh -p 20298 "$GW" "rm -f /root/ocr/run_history.csv"
   for n in 1 2; do
     for r in $(seq 1 "$REPS"); do
       echo "=== [$mode] $n worker node(s), run $r/$REPS ==="
       bash deploy/run_cluster.sh "$n" --workers "$w" --backend "$backend"
     done
   done
-  scp -q -P 20301 "$GW:/root/ocr/run_history.csv" "benchmark_results/history_${mode}.csv"
+  scp -q -P 20298 "$GW:/root/ocr/run_history.csv" "benchmark_results/history_${mode}.csv"
 }
 
 run_mode "single"  1 "process"

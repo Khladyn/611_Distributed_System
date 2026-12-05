@@ -6,17 +6,17 @@ Extends the MP1 parallel OCR pipeline into a **master + N worker nodes** system 
 
 ```mermaid
 flowchart LR
-    subgraph M["Master node (server0 · 10.20.201.45)"]
+    subgraph M["Master node (server0 · 10.20.201.42)"]
         D[(dataset/)] --> TB["TaskBoard<br/>pending · in_progress · completed<br/>(threading.Condition)"]
         TB --> CSV[ocr_results.csv]
         H1[handler thread] --- TB
         H2[handler thread] --- TB
     end
-    subgraph W1["Worker node (server1 · 10.20.201.46)"]
+    subgraph W1["Worker node (server1 · 10.20.201.43)"]
         P1[worker 1]
         P2[worker 2]
     end
-    subgraph W2["Worker node (server2 · 10.20.201.47)"]
+    subgraph W2["Worker node (server2 · 10.20.201.44)"]
         P3[worker 1]
         P4[worker 2]
     end
@@ -45,15 +45,15 @@ flowchart LR
 
 | VM | Private IP | SSH | Role |
 |---|---|---|---|
-| `csc611m-04-server0` (hera) | `10.20.201.45` | `ssh -p 20301 root@103.231.240.136` | Master |
-| `csc611m-04-server1` (artemis) | `10.20.201.46` | `ssh -p 20302 root@103.231.240.136` | Worker 1 |
-| `csc611m-04-server2` (athena) | `10.20.201.47` | `ssh -p 20303 root@103.231.240.136` | Worker 2 |
+| `csc611m-03-server0` (hera) | `10.20.201.42` | `ssh -p 20298 root@103.231.240.136` | Master |
+| `csc611m-03-server1` (artemis) | `10.20.201.43` | `ssh -p 20299 root@103.231.240.136` | Worker 1 |
+| `csc611m-03-server2` (athena) | `10.20.201.44` | `ssh -p 20300 root@103.231.240.136` | Worker 2 |
 
 **One-time setup:**
 ```bash
 bash deploy/push.sh
-ssh -p 20302 root@103.231.240.136 "cd /root/ocr && bash deploy/setup_worker.sh"
-ssh -p 20303 root@103.231.240.136 "cd /root/ocr && bash deploy/setup_worker.sh"
+ssh -p 20299 root@103.231.240.136 "cd /root/ocr && bash deploy/setup_worker.sh"
+ssh -p 20300 root@103.231.240.136 "cd /root/ocr && bash deploy/setup_worker.sh"
 ```
 
 **Quick-run scripts (from your Mac):**

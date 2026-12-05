@@ -16,19 +16,19 @@ fi
 WORKER_ARGS="$*"
 GW="root@103.231.240.136"
 
-ssh -p 20301 "$GW" "cd /root/ocr && python3 master.py master_config.txt" &
+ssh -p 20298 "$GW" "cd /root/ocr && python3 master.py master_config.txt" &
 PIDS=($!)
 sleep 1
 
-ssh -p 20302 "$GW" "cd /root/ocr && .venv/bin/python worker.py worker_config.txt $WORKER_ARGS" &
+ssh -p 20299 "$GW" "cd /root/ocr && .venv/bin/python worker.py worker_config.txt $WORKER_ARGS" &
 PIDS+=($!)
 
 if [ "$N_NODES" -ge 2 ]; then
-  ssh -p 20303 "$GW" "cd /root/ocr && .venv/bin/python worker.py worker_config.txt $WORKER_ARGS" &
+  ssh -p 20300 "$GW" "cd /root/ocr && .venv/bin/python worker.py worker_config.txt $WORKER_ARGS" &
   PIDS+=($!)
 fi
 
 wait "${PIDS[@]}"
 
-scp -q -P 20301 "$GW:/root/ocr/ocr_results.csv" .
+scp -q -P 20298 "$GW:/root/ocr/ocr_results.csv" .
 python3 evaluate.py ocr_results.csv

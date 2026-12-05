@@ -8,22 +8,22 @@ set -euo pipefail
 
 GW="root@103.231.240.136"
 
-ssh -p 20301 "$GW" "cd /root/ocr && python3 master.py master_config.txt" &
+ssh -p 20298 "$GW" "cd /root/ocr && python3 master.py master_config.txt" &
 MASTER_PID=$!
 sleep 1
 
-ssh -p 20302 "$GW" "cd /root/ocr && .venv/bin/python worker.py worker_config.txt" &
+ssh -p 20299 "$GW" "cd /root/ocr && .venv/bin/python worker.py worker_config.txt" &
 W1_PID=$!
-ssh -p 20303 "$GW" "cd /root/ocr && .venv/bin/python worker.py worker_config.txt" &
+ssh -p 20300 "$GW" "cd /root/ocr && .venv/bin/python worker.py worker_config.txt" &
 W2_PID=$!
 
 # Wait until workers are actively processing, then force-kill server1's worker processes
 sleep 2
-echo ">>> [DEMO] Killing worker processes on server1 (20302) mid-processing..."
-ssh -p 20302 "$GW" "pkill -9 -f '[w]orker.py' || true"
+echo ">>> [DEMO] Killing worker processes on server1 (20299) mid-processing..."
+ssh -p 20299 "$GW" "pkill -9 -f '[w]orker.py' || true"
 
 wait "$MASTER_PID" "$W2_PID"
 wait "$W1_PID" 2>/dev/null || true
 
-scp -q -P 20301 "$GW:/root/ocr/ocr_results.csv" .
+scp -q -P 20298 "$GW:/root/ocr/ocr_results.csv" .
 python3 evaluate.py ocr_results.csv
